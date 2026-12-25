@@ -3,6 +3,8 @@
 A Home Assistant dashboard card that draws your **Bambu Lab printer together with its AMS units** as one picture – with the live values right inside it.
 *Deutsch weiter unten.*
 
+Developed by [ossilampe](https://github.com/ossilampe).
+
 <img src="images/preview.jpg" alt="Bambu Printer Card" width="380">
 
 - Printer drawing with progress, layer, remaining time and a toolhead that moves while printing
