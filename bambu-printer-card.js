@@ -5,12 +5,15 @@
  *    view:    printer | details               (picture  /  controls, filament list, value tiles)
  *    plug:    switch.xyz                      (optional smart plug of the printer)
  *    power:   sensor.xyz                      (optional power sensor)
+ *    camera:  camera.xyz or a list            (optional; camera icons that open the live view)
+ *    ams_position: top | bottom               (AMS units above or below the printer; default top)
+ *    show_filament_type: false                (true = filament type under each AMS spool)
  *    humidity_inverted: false                 (true if your AMS humidity index 5 means dry)
  *    language: auto | de | en
  *  MIT License
  */
 (() => {
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const TAG = 'bambu-printer-card';
   const DOMAIN = 'bambu_lab';
 
@@ -27,8 +30,8 @@
       actual: 'Ist', target: 'Ziel', temperature: 'Temperatur', partFan: 'Bauteil', auxFan: 'Zusatz', chamberFan: 'Druckraum', hotendFan: 'Hotend',
       job: 'Druckauftrag', speed: 'Tempo', start: 'Start', source: 'Quelle', state: 'Zustand', hms: 'HMS-Fehler', none: 'keine', yes: 'ja', no: 'nein', printError: 'Druckfehler',
       firmware: 'Firmware', update: 'Update da', current: 'aktuell', runtime: 'Laufzeit', connection: 'Verbindung', status: 'Status', online: 'online', offlineS: 'offline', wifi: 'WLAN', mode: 'Modus',
-      power: 'Strom', powerW: 'Leistung', tomorrow: 'morgen', min: 'min', h: 'h', noDevice: 'Bitte im Karten-Editor einen Bambu-Lab-Drucker auswählen.', notFound: 'Für dieses Gerät wurden keine Entitäten der Bambu-Lab-Integration gefunden.',
-      ed: { device: 'Drucker', view: 'Ansicht', vPrinter: 'Bild vom Drucker', vDetails: 'Steuerung, Filament und Werte', plug: 'Steckdose (optional)', power: 'Leistungs-Sensor (optional)', hum: 'Feuchte-Index umkehren (5 = trocken)', lang: 'Sprache', auto: 'Automatisch' },
+      power: 'Strom', powerW: 'Leistung', tomorrow: 'morgen', drying: 'Trocknung', dryOn: 'Trocknet', dryIdle: 'Inaktiv', dryLeft: 'Restzeit', amsTemp: 'Temperatur jetzt', dryTemp: 'Zieltemperatur', dryDur: 'Dauer', dryFil: 'Filament', close: 'Schließen', left: 'links', right: 'rechts', sideL: 'L', sideR: 'R', trackSwitch: 'beide Düsen', zone: 'Zone', auxLeft: 'Zusatz links', auxRight: 'Zusatz rechts', liveCam: 'Live-Kamera', liveView: 'Livebild', camViews: { main: 'Hauptkamera', birdseye: 'BirdsEye' }, min: 'min', h: 'h', noDevice: 'Bitte im Karten-Editor einen Bambu-Lab-Drucker auswählen.', notFound: 'Für dieses Gerät wurden keine Entitäten der Bambu-Lab-Integration gefunden.',
+      ed: { device: 'Drucker', view: 'Ansicht', vPrinter: 'Bild vom Drucker', vDetails: 'Steuerung, Filament und Werte', plug: 'Steckdose (optional)', power: 'Leistungs-Sensor (optional)', hum: 'Feuchte-Index umkehren (5 = trocken)', cam: 'Kameras (optional)', amsPos: 'AMS-Position', top: 'Oben (über dem Drucker)', bottom: 'Unten (unter dem Drucker)', ftype: 'Filamenttyp unter jeder Spule zeigen', lang: 'Sprache', auto: 'Automatisch' },
     },
     en: {
       progress: 'Progress', remaining: 'Remaining', done: 'Done', layer: 'Layer', nozzle: 'Nozzle', bed: 'Bed', bedLong: 'Bed', chamber: 'Chamber', chamberLong: 'Chamber',
@@ -42,8 +45,8 @@
       actual: 'Actual', target: 'Target', temperature: 'Temperature', partFan: 'Part', auxFan: 'Aux', chamberFan: 'Chamber', hotendFan: 'Hotend',
       job: 'Print job', speed: 'Speed', start: 'Start', source: 'Source', state: 'Health', hms: 'HMS errors', none: 'none', yes: 'yes', no: 'no', printError: 'Print error',
       firmware: 'Firmware', update: 'update available', current: 'up to date', runtime: 'Run time', connection: 'Connection', status: 'Status', online: 'online', offlineS: 'offline', wifi: 'Wi-Fi', mode: 'Mode',
-      power: 'Power', powerW: 'Power', tomorrow: 'tomorrow', min: 'min', h: 'h', noDevice: 'Please pick a Bambu Lab printer in the card editor.', notFound: 'No Bambu Lab entities were found for this device.',
-      ed: { device: 'Printer', view: 'View', vPrinter: 'Printer picture', vDetails: 'Controls, filament and values', plug: 'Smart plug (optional)', power: 'Power sensor (optional)', hum: 'Invert humidity index (5 = dry)', lang: 'Language', auto: 'Automatic' },
+      power: 'Power', powerW: 'Power', tomorrow: 'tomorrow', drying: 'Drying', dryOn: 'Drying', dryIdle: 'Idle', dryLeft: 'Time left', amsTemp: 'Current temp', dryTemp: 'Target temp', dryDur: 'Duration', dryFil: 'Filament', close: 'Close', left: 'left', right: 'right', sideL: 'L', sideR: 'R', trackSwitch: 'both nozzles', zone: 'Zone', auxLeft: 'Aux left', auxRight: 'Aux right', liveCam: 'Live camera', liveView: 'Live view', camViews: { main: 'Main camera', birdseye: 'BirdsEye' }, min: 'min', h: 'h', noDevice: 'Please pick a Bambu Lab printer in the card editor.', notFound: 'No Bambu Lab entities were found for this device.',
+      ed: { device: 'Printer', view: 'View', vPrinter: 'Printer picture', vDetails: 'Controls, filament and values', plug: 'Smart plug (optional)', power: 'Power sensor (optional)', hum: 'Invert humidity index (5 = dry)', cam: 'Cameras (optional)', amsPos: 'AMS position', top: 'Top (above the printer)', bottom: 'Bottom (below the printer)', ftype: 'Show filament type under each spool', lang: 'Language', auto: 'Automatic' },
     },
   };
 
@@ -106,28 +109,49 @@
   `;
 
   // ---------- entity lookup (language independent: device + translation_key) ----------
-  const SENSOR_KEYS = ['print_status', 'print_progress', 'remaining_time', 'end_time', 'current_layer', 'total_layers', 'subtask_name', 'stage', 'nozzle_temp', 'target_nozzle_temp',
-    'bed_temp', 'target_bed_temp', 'chamber_temp', 'cooling_fan_speed', 'aux_fan_speed', 'chamber_fan_speed', 'heatbreak_fan_speed', 'speed_profile', 'nozzle_diameter', 'nozzle_type',
-    'total_usage_hours', 'wifi_signal', 'mqtt_mode', 'active_tray', 'print_type', 'start_time'];
+  // Keys renamed by ha-bambulab 3.x: old key -> new keys
+  const ALIAS = {
+    'sensor:cooling_fan_speed': ['sensor:part_fan_speed'],
+    'sensor:chamber_fan_speed': ['sensor:exhaust_fan_speed'],
+    'fan:cooling_fan': ['fan:part_fan'],
+  };
+  // rough width of bold text in the drawing
+  const textW = (x, size) => [...x].reduce((w, c) => w + (/[A-Z]/.test(c) ? 8.7 : c === ' ' ? 3.3 : 6.8), 0) * size / 12;
+  const byId = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+  const attrNum = (hass, e, k) => { const s = hass.states[e]; const v = s && s.attributes ? parseFloat(s.attributes[k]) : NaN; return v; };
+  // Sort by a numeric attribute; keeps the given order while the attribute is missing (entity unavailable).
+  const sortBy = (hass, list, key) => (list.every((e) => !isNaN(attrNum(hass, e, key))) ? list.slice().sort((a, b) => attrNum(hass, a, key) - attrNum(hass, b, key)) : list);
 
   function resolve(hass, deviceId) {
     const ents = Object.values(hass.entities || {});
     const devs = hass.devices || {};
-    const map = (devId) => { const m = {}; ents.forEach((e) => { if (e.device_id === devId && e.translation_key) m[e.entity_id.split('.')[0] + ':' + e.translation_key] = e.entity_id; }); return m; };
+    const own = (devId) => ents.filter((e) => e.device_id === devId && e.translation_key);
+    const map = (devId) => { const m = {}; own(devId).forEach((e) => { m[e.entity_id.split('.')[0] + ':' + e.translation_key] = e.entity_id; }); return m; };
+    // Several entities can share one translation key (ha-bambulab 3.x: "tray", "zone_temperature", "zone_humidity")
+    const all = (devId, re) => own(devId).filter((e) => e.entity_id.startsWith('sensor.') && re.test(e.translation_key))
+      .sort((a, b) => byId(a.translation_key, b.translation_key) || byId(a.entity_id, b.entity_id)).map((e) => e.entity_id);
     const p = map(deviceId);
     const children = Object.values(devs).filter((d) => d.via_device_id === deviceId);
     const nat = (d) => String(d.name_by_user || d.name || '');
     const ams = children.filter((d) => /AMS/i.test(d.model || '') || /_AMS_\d/i.test(d.name || ''))
-      .sort((a, b) => nat(a).localeCompare(nat(b), undefined, { numeric: true }))
-      .map((d, i) => {
+      .sort((a, b) => byId(nat(a), nat(b)))
+      .map((d) => {
         const m = map(d.id);
-        const trays = [1, 2, 3, 4].map((n) => m['sensor:tray_' + n]).filter(Boolean);
-        return { nr: i + 1, name: (String(nat(d)).match(/AMS[ _-]?(\w+)?$/i) || [])[0], temp: m['sensor:ams_temp'], humIdx: m['sensor:humidity_index'], hum: m['sensor:humidity'], trays };
+        return { model: String(d.model || ''), temp: m['sensor:ams_temp'], humIdx: m['sensor:humidity_index'], hum: m['sensor:humidity'],
+          zTemp: all(d.id, /^zone_temperature$/), zHum: all(d.id, /^zone_humidity$/), nozzle: m['sensor:connected_nozzle'],
+          dry: m['binary_sensor:drying'], dryLeft: m['sensor:remaining_drying_time'], dryTemp: m['sensor:drying_temperature'], dryDur: m['sensor:drying_duration'], dryFil: m['sensor:drying_filament'],
+          trays: all(d.id, /^tray(_\d+)?$/) };
       }).filter((a) => a.trays.length);
-    const extDev = children.find((d) => /external/i.test(d.model || '') || /externalspool/i.test(d.name || ''));
-    const ext = extDev ? map(extDev.id)['sensor:external_spool'] : undefined;
+    ams.forEach((a, i) => {
+      a.nr = i + 1;
+      const same = ams.filter((x) => x.model === a.model);
+      a.label = /^AMS .+/i.test(a.model) ? a.model + (same.length > 1 ? ' ' + (same.indexOf(a) + 1) : '') : 'AMS ' + a.nr;
+    });
+    // printers with two nozzles have two external spools
+    const exts = children.filter((d) => /external/i.test(d.model || '') || /externalspool/i.test(d.name || ''))
+      .sort((a, b) => byId(String(a.name || ''), String(b.name || ''))).map((d) => map(d.id)['sensor:external_spool']).filter(Boolean);
     const dev = devs[deviceId] || {};
-    return { p, ams, ext, model: dev.model || '', name: dev.name_by_user || dev.name || '' };
+    return { p, ams, exts, model: dev.model || '', name: dev.name_by_user || dev.name || '' };
   }
 
   class BambuPrinterCard extends HTMLElement {
@@ -138,19 +162,20 @@
     }
     setConfig(c) {
       if (!c) throw new Error('Invalid configuration');
-      this._c = Object.assign({ view: 'printer', humidity_inverted: false, language: 'auto' }, c);
+      this._c = Object.assign({ view: 'printer', humidity_inverted: false, language: 'auto', ams_position: 'top', show_filament_type: false }, c);
       if (this._c.teil) this._c.view = this._c.teil === 'details' ? 'details' : 'printer';
       this._key = ''; this._r = null; this._rKey = '';
       if (!this.shadowRoot) { this.attachShadow({ mode: 'open' }); this.shadowRoot.addEventListener('click', (ev) => this._click(ev)); }
       if (this._h) this._render();
     }
+    disconnectedCallback() { if (this._popEl) { this._popEl.remove(); this._popEl = null; } }
     getCardSize() { return this._c && this._c.view === 'details' ? 9 : 11; }
     getGridOptions() { return { columns: 'full', rows: 'auto' }; }
     set hass(h) {
       this._h = h;
       const rk = (this._c && this._c.device) + '|' + Object.keys(h.entities || {}).length + '|' + Object.keys(h.devices || {}).length;
       if (rk !== this._rKey) { this._rKey = rk; this._r = this._c && this._c.device ? resolve(h, this._c.device) : null; this._key = ''; }
-      const k = this._ids().map((e) => { const s = h.states[e]; return s ? s.state + '@' + s.last_updated : '-'; }).join('|') + '|' + (h.locale && h.locale.language);
+      const k = this._ids().map((e) => { const s = h.states[e]; return s ? s.state + '@' + s.last_updated : '-'; }).join('|') + '|' + (h.locale && h.locale.language + '|' + h.locale.time_format);
       if (k === this._key) return;
       this._key = k;
       this._render();
@@ -162,13 +187,30 @@
     _ids() {
       const r = this._r; if (!r) return [];
       const l = Object.values(r.p);
-      r.ams.forEach((a) => { [a.temp, a.humIdx, a.hum].forEach((x) => x && l.push(x)); l.push(...a.trays); });
-      if (r.ext) l.push(r.ext);
+      r.ams.forEach((a) => { [a.temp, a.humIdx, a.hum, a.nozzle, a.dry, a.dryLeft, a.dryTemp, a.dryDur, a.dryFil].forEach((x) => x && l.push(x)); l.push(...a.zTemp, ...a.zHum, ...a.trays); });
+      l.push(...r.exts, ...this._cams());
       if (this._c.plug) l.push(this._c.plug);
       if (this._c.power) l.push(this._c.power);
       return l;
     }
-    _e(k) { return this._r && this._r.p[k]; }
+    _cams() { const c = this._c.camera; return (Array.isArray(c) ? c : [c]).filter((x) => typeof x === 'string' && x); }
+    _e(k) { const p = this._r && this._r.p; if (!p) return undefined; return p[k] || (ALIAS[k] || []).map((x) => p[x]).find(Boolean); }
+    _slot(e, i) { const v = attrNum(this._h, e, 'slot'), m = String((this._h.entities[e] || {}).translation_key || '').match(/_(\d+)$/); return !isNaN(v) ? v : m ? Number(m[1]) : i + 1; }
+    // two nozzles (H2D and similar): values per side and the active one
+    _nozzles() {
+      const E = (k) => this._e(k);
+      if (!E('sensor:left_nozzle_temp') || !E('sensor:right_nozzle_temp')) return null;
+      const side = (k) => ({ k, e: E(`sensor:${k}_nozzle_temp`), t: this._n(E(`sensor:${k}_nozzle_temp`)), z: this._n(E(`sensor:${k}_target_nozzle_temp`)), dia: E(`sensor:${k}_nozzle_diameter`), type: E(`sensor:${k}_nozzle_type`) });
+      const l = side('left'), r = side('right');
+      let act = this._st(E('sensor:active_nozzle'));
+      if (act !== 'left' && act !== 'right') { const z = this._n(E('sensor:target_nozzle_temp')); act = z > 0 && l.z !== r.z ? (l.z === z ? 'left' : r.z === z ? 'right' : '') : ''; }
+      l.act = act === 'left'; r.act = act === 'right';
+      return [l, r];
+    }
+    _zones(a) {
+      const T = sortBy(this._h, a.zTemp, 'zone'), H = sortBy(this._h, a.zHum, 'zone');
+      return Array.from({ length: Math.max(T.length, H.length) }, (_, i) => ({ nr: i + 1, temp: T[i], hum: H[i] }));
+    }
     _S(e) { return e ? this._h.states[e] : undefined; }
     _st(e) { const s = this._S(e); return s ? String(s.state) : 'unavailable'; }
     _n(e) { const s = this._S(e); return s ? parseFloat(s.state) : NaN; }
@@ -191,8 +233,13 @@
       const t0 = new Date(); t0.setHours(0, 0, 0, 0);
       const d0 = new Date(d); d0.setHours(0, 0, 0, 0);
       const days = Math.round((d0 - t0) / 86400000);
-      const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      return days === 0 ? hm : days === 1 ? this._t.tomorrow + ' ' + hm : String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '. ' + hm;
+      // follow the time format in the HA user profile (language / system / 12 h / 24 h)
+      const loc = (this._h && this._h.locale) || {}, tf = String(loc.time_format || 'language');
+      const lang = tf === 'system' ? undefined : (loc.language || 'en');
+      const o = { hour: 'numeric', minute: '2-digit' };
+      if (tf === '12') o.hour12 = true; else if (tf === '24' || !new Intl.DateTimeFormat(lang, o).resolvedOptions().hour12) { o.hourCycle = 'h23'; o.hour = '2-digit'; }
+      const hm = d.toLocaleTimeString(lang, o);
+      return days === 0 ? hm : days === 1 ? this._t.tomorrow + ' ' + hm : d.toLocaleDateString(lang, { month: 'short', day: 'numeric' }) + ' ' + hm;
     }
     _tray(e) {
       const s = this._S(e); const at = s ? s.attributes : {};
@@ -206,8 +253,9 @@
       return { e, c, empty, unknown, type: at.type || '', name: String(at.name || (s ? s.state : '')).replace(/^Bambu /, ''), rem: remOk ? Math.max(0, Math.min(100, rem)) : NaN, act: !!at.active, tmin: at.nozzle_temp_min, tmax: at.nozzle_temp_max };
     }
     _humColor(idx) { if (isNaN(idx) || idx < 1) return '#6E8399'; let i = Math.min(5, Math.max(1, Math.round(idx))) - 1; if (this._c.humidity_inverted) i = 4 - i; return HUM[i]; }
+    _humPct(e) { const v = this._n(e); return { txt: isNaN(v) ? '--' : this._int(v) + '%', col: isNaN(v) ? '#6E8399' : v >= 50 ? '#E5484D' : v >= 40 ? '#F7AB3E' : v >= 30 ? '#F7D04A' : '#4CC38A', e }; }
     _amsHum(a) {
-      if (a.hum && !isNaN(this._n(a.hum))) { const v = this._n(a.hum); return { txt: this._int(v) + '%', col: v >= 50 ? '#E5484D' : v >= 40 ? '#F7AB3E' : v >= 30 ? '#F7D04A' : '#4CC38A', e: a.hum }; }
+      if (a.hum && !isNaN(this._n(a.hum))) return this._humPct(a.hum);
       const i = this._n(a.humIdx); return { txt: isNaN(i) ? '--' : this._int(i), col: this._humColor(i), e: a.humIdx };
     }
     _status() {
@@ -227,6 +275,7 @@
       ev.stopPropagation();
       const d = el.dataset;
       if (d.act === 'info') { this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: d.e } })); return; }
+      if (d.act === 'dry') { this._dryPop(Number(d.nr)); return; }
       if (d.act === 'svc') {
         const data = Object.assign({ entity_id: d.e }, d.data ? JSON.parse(d.data) : {});
         const go = () => this._h.callService(d.dom, d.svc, data);
@@ -245,9 +294,34 @@
         document.body.appendChild(o);
       });
     }
+    _dryPop(nr) {
+      if (this._popEl) this._popEl.remove();
+      const o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;font-family:Roboto,Arial,sans-serif';
+      o.addEventListener('click', (e) => { if (e.target === o || (e.target.closest && e.target.closest('button'))) { o.remove(); this._popEl = null; } });
+      this._popEl = o; this._popNr = nr; this._fillPop();
+      document.body.appendChild(o);
+    }
+    _fillPop() {
+      const o = this._popEl; if (!o || !this._r) return;
+      const a = this._r.ams.find((x) => x.nr === this._popNr); if (!a) return;
+      const t = this._t, on = this._st(a.dry) === 'on';
+      const val = (e, u) => { const v = this._st(e); return ['unknown', 'unavailable', ''].includes(v) ? '–' : esc(v) + (u || ''); };
+      const zones = this._zones(a);
+      const rows = [[t.status, on ? t.dryOn : t.dryIdle, on ? '#FF7A3D' : ''], a.dryLeft && [t.dryLeft, on ? this._dur(a.dryLeft) : '–'],
+        a.temp && [t.amsTemp, this._fx(this._n(a.temp), 1) + ' °C'],
+        ...zones.filter((z) => z.temp).map((z) => [t.amsTemp + (zones.length > 1 ? ` (${t.zone} ${z.nr})` : ''), this._fx(this._n(z.temp), 1) + ' °C']),
+        a.dryTemp && [t.dryTemp, val(a.dryTemp, ' °C')], a.dryDur && [t.dryDur, on ? this._dur(a.dryDur) : '–'], a.dryFil && [t.dryFil, val(a.dryFil)]].filter(Boolean);
+      o.innerHTML = `<div style="background:#18293B;border:1px solid #2B4560;border-radius:14px;padding:18px;width:calc(100% - 48px);max-width:320px;color:#FFFFFF;box-shadow:0 10px 30px rgba(0,0,0,0.5)">`
+        + `<div style="font-size:17px;font-weight:700;margin-bottom:10px">${esc(a.label)} · ${esc(t.drying)}</div>`
+        + rows.map((r) => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:5px 0;border-bottom:1px solid #22384F"><span style="color:#9FB3C8">${esc(r[0])}</span><b${r[2] ? ` style="color:${r[2]}"` : ''}>${r[1]}</b></div>`).join('')
+        + `<div style="display:flex;justify-content:flex-end;margin-top:16px"><button style="height:40px;padding:0 20px;border-radius:10px;font:700 15px Roboto,Arial,sans-serif;cursor:pointer;background:#387DC5;color:#FFFFFF;border:none">${esc(t.close)}</button></div></div>`;
+    }
     // ---------- render ----------
     _render() {
       if (!this._h || !this._c || !this.shadowRoot) return;
+      if (this._r) this._r.ams.forEach((a) => { a.trays = sortBy(this._h, a.trays, 'slot'); });
+      if (this._popEl) this._fillPop();
       let html;
       try {
         if (!this._c.device) html = `<div class="pad klein">${esc(this._t.noDevice)}</div>`;
@@ -259,6 +333,15 @@
     _pill(x, y, label, value, col, anchor, e) {
       const txt = label + ' ' + value; const w = Math.round(txt.length * 5.9 + 18); const x0 = anchor === 'end' ? x - w : x;
       return `<g${e ? ` data-act="info" data-e="${esc(e)}"` : ''}><rect x="${x0}" y="${y}" width="${w}" height="20" rx="10" fill="#0F1A26" fill-opacity="0.82" stroke="${col}" stroke-width="1.2"/><circle cx="${x0 + 10}" cy="${y + 10}" r="3.5" fill="${col}"/><text x="${x0 + 18}" y="${y + 14}" font-size="10.5" fill="#9FB3C8">${esc(label)} <tspan fill="#FFFFFF" font-weight="700">${esc(value)}</tspan></text></g>`;
+    }
+    _fire(x, y, a) {
+      const on = this._st(a.dry) === 'on', c = on ? '#FF5A1F' : '#6E8399';
+      return `<g data-act="dry" data-nr="${a.nr}"><rect x="${x - 10}" y="${y - 10}" width="20" height="20" fill="transparent"/><g transform="translate(${x},${y})">`
+        + `<path d="M0,-7.5 C1,-4 5.5,-2 5.5,2.5 A5.5,5.5 0 0 1 -5.5,2.5 C-5.5,-0.5 -3.5,-2 -2.5,-4 C-2,-2 -1,-1 0,-0.5 C0.5,-3 -0.5,-5.5 0,-7.5Z" fill="${c}"/>`
+        + (on ? `<path d="M0,0.5 C1.5,2 2.5,3 2.5,4.2 A2.5,2.5 0 0 1 -2.5,4.2 C-2.5,3 -1.5,2 0,0.5Z" fill="#FFD34D"/>` : '') + `</g></g>`;
+    }
+    _drop(x, y, hu) {
+      return hu.e ? `<g data-act="info" data-e="${esc(hu.e)}"><path d="M0,-7 C3,-3 5.5,-0.5 5.5,2.5 A5.5,5.5 0 0 1 -5.5,2.5 C-5.5,-0.5 -3,-3 0,-7Z" transform="translate(${x},${y - 4})" fill="${hu.col}"/><text x="${x + 9}" y="${y}" font-size="12" font-weight="700" fill="${hu.col}">${esc(hu.txt)}</text></g>` : '';
     }
     _spool(cx, cy, tr, gap) {
       let s = `<g data-act="info" data-e="${esc(tr.e)}"><rect x="${cx - gap / 2 + 2}" y="${cy - 30}" width="${gap - 4}" height="68" fill="transparent"/>`;
@@ -305,42 +388,72 @@
           + `<div class="wert" data-act="info" data-e="${esc(E('sensor:current_layer'))}"><span>${t.layer}</span><b>${this._int(lay)} / ${this._int(layT)}</b></div></div>`;
       }
       head += '</div>';
-      // AMS rows (two per row)
-      const ams = this._r.ams;
-      const rows = Math.ceil(ams.length / 2);
-      const top = rows * 124;
+      // AMS rows: two per row, units with more than 4 slots (AMS 3P / AMS 3H) get a row of their own
+      const ams = this._r.ams, noz = this._nozzles();
+      const boxes = []; let rows = 0, open = null;
+      ams.forEach((a) => {
+        const wide = a.trays.length > 4;
+        if (!wide && open) { open.pair = true; boxes.push({ a, row: open.row, pair: true, right: true }); open = null; return; }
+        const bx = { a, row: rows++, wide }; boxes.push(bx); open = wide ? null : bx;
+      });
+      const ft = !!this._c.show_filament_type, ex = ft ? 12 : 0, step = 124 + ex; // boxes 12 px taller for the filament type
+      const top = rows * step;
+      const below = this._c.ams_position === 'bottom' && rows > 0;
+      const Y = below ? -144 : top + 26 - 150; // shift: the printer is drawn starting at y = 150
+      const pBot = 480 + Y, base = below ? pBot + 30 : 6;
       let amsSvg = '', pipes = '', activeAms = 0, partColor = '';
-      ams.forEach((a, idx) => {
-        const row = Math.floor(idx / 2), inRow = Math.min(2, ams.length - row * 2);
-        const w = inRow === 2 ? 184 : 220, x0 = inRow === 2 ? (idx % 2 === 0 ? 10 : 206) : 90, y0 = 6 + row * 124;
-        const hu = this._amsHum(a), at = this._n(a.temp);
-        let g = `<rect x="${x0}" y="${y0}" width="${w}" height="118" rx="12" fill="url(#amsG)" stroke="#3A434D"/>`
-          + `<rect x="${x0 + 8}" y="${y0 + 9}" width="${w - 16}" height="72" rx="9" fill="#0B1016" stroke="#2B3540"/>`
+      boxes.forEach(({ a, row, wide, pair, right }) => {
+        const w = wide ? 380 : pair ? 184 : 220, x0 = wide ? 10 : pair ? (right ? 206 : 10) : 90, y0 = base + row * step;
+        const yt = y0 + 104 + ex, fs = pair && a.label.length > 7 ? 10.5 : 12, nameW = textW(a.label, fs), zones = this._zones(a), n = a.trays.length;
+        let g = `<rect x="${x0}" y="${y0}" width="${w}" height="${118 + ex}" rx="12" fill="url(#amsG)" stroke="#3A434D"/>`
+          + `<rect x="${x0 + 8}" y="${y0 + 9}" width="${w - 16}" height="${72 + ex}" rx="9" fill="#0B1016" stroke="#2B3540"/>`
           + `<rect x="${x0 + 8}" y="${y0 + 9}" width="${w - 16}" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.04"/>`
-          + `<text x="${x0 + 12}" y="${y0 + 104}" font-size="12" font-weight="700" fill="#C9D6E3">AMS ${a.nr}</text>`
-          + (hu.e ? `<g data-act="info" data-e="${esc(hu.e)}"><path d="M0,-7 C3,-3 5.5,-0.5 5.5,2.5 A5.5,5.5 0 0 1 -5.5,2.5 C-5.5,-0.5 -3,-3 0,-7Z" transform="translate(${x0 + w / 2 - 6},${y0 + 100})" fill="${hu.col}"/><text x="${x0 + w / 2 + 3}" y="${y0 + 104}" font-size="12" font-weight="700" fill="${hu.col}">${esc(hu.txt)}</text></g>` : '')
-          + (a.temp ? `<text x="${x0 + w - 12}" y="${y0 + 104}" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="end" data-act="info" data-e="${esc(a.temp)}">${this._fx(at, 1)} °C</text>` : '');
-        const gap = (w - 16) / Math.max(4, a.trays.length);
-        const off = (w - 16 - gap * a.trays.length) / 2;
+          + `<text x="${x0 + 12}" y="${yt}" font-size="${fs}" font-weight="700" fill="#C9D6E3">${esc(a.label)}</text>`;
+        let xh = x0 + 12 + nameW + 10;
+        if (a.dry) { g += this._fire(xh, yt - 5, a); xh += 14; }
+        if (zones.length) {
+          // humidity and temperature per zone, right aligned
+          zones.forEach((z, i) => {
+            const zx = x0 + w - 12 - (zones.length - 1 - i) * 118;
+            if (zones.length > 1) g += `<text x="${zx - 98}" y="${yt}" font-size="10" fill="#8AA0B6" text-anchor="middle">Z${z.nr}</text>`;
+            if (z.hum) g += this._drop(zx - 82, yt, this._humPct(z.hum));
+            if (z.temp) g += `<text x="${zx}" y="${yt}" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="end" data-act="info" data-e="${esc(z.temp)}">${this._fx(this._n(z.temp), 0)} °C</text>`;
+          });
+        } else {
+          const tight = pair && xh > x0 + w / 2 - 6;
+          g += this._drop(Math.max(x0 + w / 2 - 6, xh), yt, this._amsHum(a))
+            + (a.temp ? `<text x="${x0 + w - 12}" y="${yt}" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="end" data-act="info" data-e="${esc(a.temp)}">${this._fx(this._n(a.temp), tight ? 0 : 1)} °C</text>` : '');
+        }
+        const gap = (w - 16) / Math.max(4, n), k = gap < 42 ? gap / 44 : 1;
+        const off = (w - 16 - gap * n) / 2;
         a.trays.forEach((e, i) => {
           const tr = this._tray(e);
           const cx = Math.round(x0 + 8 + off + gap / 2 + gap * i), cy = y0 + 41;
           if (tr.act) { activeAms = a.nr; partColor = tr.c; }
-          g += this._spool(cx, cy, tr, gap)
-            + `<text x="${cx}" y="${y0 + 75}" font-size="9.5" fill="${tr.act ? '#FFFFFF' : '#8AA0B6'}" text-anchor="middle" font-weight="${tr.act ? 700 : 400}">${i + 1} · ${tr.empty ? '–' : isNaN(tr.rem) ? '?' : this._int(tr.rem) + '%'}</text></g>`;
+          g += (k < 1 ? `<g transform="translate(${cx} ${cy}) scale(${k.toFixed(3)}) translate(${-cx} ${-cy})">` : '<g>') + this._spool(cx, cy, tr, gap / k) + `</g></g>`
+            + `<g data-act="info" data-e="${esc(e)}"><text x="${cx}" y="${y0 + 75}" font-size="${k < 1 ? 8.5 : 9.5}" fill="${tr.act ? '#FFFFFF' : '#8AA0B6'}" text-anchor="middle" font-weight="${tr.act ? 700 : 400}">${this._slot(e, i)} · ${tr.empty ? '–' : isNaN(tr.rem) ? '?' : this._int(tr.rem) + '%'}</text>`
+            + (ft && tr.type && !tr.empty ? `<text x="${cx}" y="${y0 + 87}" font-size="8.5" fill="#8AA0B6" text-anchor="middle">${esc(String(tr.type).slice(0, gap < 42 ? 7 : 9))}</text>` : '') + `</g>`;
         });
+        // two nozzles: which nozzle this AMS feeds
+        const side = noz && a.nozzle ? this._st(a.nozzle) : '';
+        const badge = { left: t.sideL, right: t.sideR, track_switch: t.sideL + '/' + t.sideR }[side];
+        if (badge) {
+          const bw = badge.length > 1 ? 24 : 16;
+          g += `<g data-act="info" data-e="${esc(a.nozzle)}"><rect x="${x0 + w - bw - 3}" y="${y0 + 2}" width="${bw}" height="15" rx="7.5" fill="#387DC5" stroke="#0F1A26"/><text x="${x0 + w - bw / 2 - 3}" y="${y0 + 13}" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">${esc(badge)}</text></g>`;
+        }
         amsSvg += g;
-        const xm = x0 + w / 2, ya = y0 + 118, act = a.nr === activeAms && S.active;
-        pipes += `<path d="M${xm} ${ya} C${xm} ${top + 18} 200 ${top + 10} 200 ${top + 28}" fill="none" stroke="ACTIVE_${a.nr}" stroke-opacity="${act ? 1 : 0.28}" stroke-width="${act ? 3 : 2}"/>`;
+        const xm = x0 + w / 2, ya = y0 + 118 + ex, act = a.nr === activeAms && S.active, xe = side === 'left' ? 189 : side === 'right' ? 211 : 200;
+        const pd = below ? `M${xm} ${y0} C${xm} ${base - 18} ${xe} ${base - 10} ${xe} ${pBot - 2}` : `M${xm} ${ya} C${xm} ${top + 18} ${xe} ${top + 10} ${xe} ${top + 28}`;
+        pipes += `<path d="${pd}" fill="none" stroke="ACTIVE_${a.nr}_" stroke-opacity="${act ? 1 : 0.28}" stroke-width="${act ? 3 : 2}"/>`;
       });
       const at = this._tray(E('sensor:active_tray'));
-      const ext = this._r.ext ? this._tray(this._r.ext) : null;
+      const exts = this._r.exts.map((e) => this._tray(e));
+      const ext = exts.find((x) => x.act);
       if (!partColor && !at.empty) partColor = at.c;
-      if (!partColor && ext && ext.act) partColor = ext.c;
+      if (!partColor && ext) partColor = ext.c;
       if (!partColor) partColor = '#9AA6B2';
-      pipes = pipes.replace(/ACTIVE_(\d+)/g, (m, n) => (Number(n) === activeAms && S.active ? partColor : '#C9D6E3'));
+      pipes = pipes.replace(/ACTIVE_(\d+)_/g, (m, n) => (Number(n) === activeAms && S.active ? partColor : '#C9D6E3'));
       // printer body (drawn at y = Y + ...)
-      const Y = top + 26 - 150; // shift: original drawing starts at 150
       const yB = Math.round(268 + S.prog * 1.6);
       const dC = mix(tD, 40, 240), bC = mix(tB, 25, 100), kC = mix(tK, 15, 60);
       const printing = S.ds === 'running';
@@ -358,6 +471,11 @@
           : `<text x="56" y="190" font-size="13" fill="#4A5D70">${esc(t.off)}</text>`)
         + `</g>`
         + `<text x="352" y="183" font-size="13" font-weight="700" fill="#C9D6E3" text-anchor="end" letter-spacing="1">${esc(model)}</text>`
+        + this._cams().map((cam, i) => {
+          const x = 352 - model.length * 9.5 - 8 - i * 28; if (x < 242) return ''; // no room left: still in the details view
+          const c = ['unavailable', 'unknown'].includes(this._st(cam)) ? '#4A5D70' : '#C9D6E3';
+          return `<g data-act="info" data-e="${esc(cam)}"><rect x="${x - 24}" y="168" width="28" height="22" fill="transparent"/><rect x="${x - 20}" y="174" width="13" height="11" rx="2" fill="${c}"/><circle cx="${x - 13.5}" cy="179.5" r="2.6" fill="#16191D"/><path d="M${x - 6} 177.5 L${x} 174.5 L${x} 184.5 L${x - 6} 181.5 Z" fill="${c}"/></g>`;
+        }).join('')
         + `<clipPath id="innen"><rect x="48" y="212" width="304" height="252" rx="8"/></clipPath>`
         + `<rect x="48" y="212" width="304" height="252" rx="8" fill="#0A0F14"/>`
         + `<g clip-path="url(#innen)">`
@@ -367,22 +485,28 @@
         + `<rect x="74" y="${yB}" width="252" height="10" rx="2" fill="#39414A"/><rect x="80" y="${yB - 3}" width="240" height="4" rx="1" fill="#9AA3AB"/><rect x="66" y="${yB + 2}" width="14" height="6" fill="#4A535C"/><rect x="320" y="${yB + 2}" width="14" height="6" fill="#4A535C"/>`
         + `<rect x="54" y="230" width="292" height="8" rx="3" fill="#262B31" stroke="#3E464F"/>`
         + `<g ${printing ? `class="th" style="animation-delay:-${ph}s"` : ''}><rect x="179" y="220" width="42" height="38" rx="6" fill="#DDE3E8" stroke="#9AA6B2"/><rect x="184" y="227" width="32" height="5" rx="2" fill="#2A3036"/><circle cx="210" cy="246" r="5" fill="none" stroke="#7D8893" stroke-width="1.5"/>`
-        + `<path d="M193 258 L207 258 L203 266 L197 266 Z" fill="${dC}"/>` + (tD > 150 ? `<circle cx="200" cy="267" r="5" fill="${dC}" opacity="0.55"/>` : '') + `</g>`
+        + (noz ? noz : [{ t: tD, act: false }]).map((z, i) => {
+          const x = noz ? 189 + i * 22 : 200, c = mix(z.t, 40, 240);
+          return `<path d="M${x - 7} 258 L${x + 7} 258 L${x + 3} 266 L${x - 3} 266 Z" fill="${c}"${z.act ? ' stroke="#FFFFFF" stroke-width="1.2"' : ''}/>` + (z.t > 150 ? `<circle cx="${x}" cy="267" r="5" fill="${c}" opacity="0.55"/>` : '');
+        }).join('') + `</g>`
         + `</g>`
         + (enclosed ? `<rect x="48" y="212" width="304" height="252" rx="8" fill="url(#glasG)" stroke="${door ? '#F7AB3E' : '#4A5D70'}" stroke-width="${door ? 2 : 1.2}"/><rect x="194" y="300" width="12" height="70" rx="3" fill="#FFFFFF" fill-opacity="0.05"/>` : `<rect x="48" y="212" width="304" height="252" rx="8" fill="none" stroke="#2B3540"/>`)
-        + this._pill(56, 244, t.nozzle, this._int(tD) + (isNaN(zD) || zD <= 0 ? ' °C' : ' / ' + this._int(zD) + ' °C'), dC, 'start', nozzleTarget)
+        + (noz
+          ? noz.map((z, i) => `<g${z.act || !noz.some((q) => q.act) ? '' : ' opacity="0.65"'}>` + this._pill(56, 244 + i * 24, t.nozzle + ' ' + (i ? t.sideR : t.sideL), this._int(z.t) + (isNaN(z.z) || z.z <= 0 ? ' °C' : ' / ' + this._int(z.z) + ' °C') + (z.act ? ' ●' : ''), mix(z.t, 40, 240), 'start', z.e) + `</g>`).join('')
+          : this._pill(56, 244, t.nozzle, this._int(tD) + (isNaN(zD) || zD <= 0 ? ' °C' : ' / ' + this._int(zD) + ' °C'), dC, 'start', nozzleTarget))
         + (E('sensor:chamber_temp') ? this._pill(344, 244, t.chamber, this._int(tK) + ' °C', kC, 'end', E('sensor:chamber_temp')) : '')
         + (fan > 0 ? this._pill(344, 270, t.fan, this._int(fan) + ' %', '#4FA3F7', 'end', E('fan:cooling_fan') || E('sensor:cooling_fan_speed')) : '')
-        + this._pill(56, Math.min(yB + 14, 438), t.bed, this._int(tB) + (isNaN(zB) || zB <= 0 ? ' °C' : ' / ' + this._int(zB) + ' °C'), bC, 'start', bedTarget)
+        + this._pill(56, Math.min(Math.max(yB + 14, noz ? 294 : 0), 438), t.bed, this._int(tB) + (isNaN(zB) || zB <= 0 ? ' °C' : ' / ' + this._int(zB) + ' °C'), bC, 'start', bedTarget)
         + (door ? this._pill(344, 438, t.door, t.open, '#F7AB3E', 'end', E('binary_sensor:door_open')) : '')
         + (E('light:chamber_light') ? `<g data-act="svc" data-dom="light" data-svc="toggle" data-e="${esc(E('light:chamber_light'))}"><circle cx="200" cy="186" r="13" fill="${light ? '#F7D04A' : '#18293B'}" stroke="${light ? '#F7D04A' : '#4A5D70'}"/><path d="M200 178 a5 5 0 0 1 3 9 v2 h-6 v-2 a5 5 0 0 1 3 -9z M197.5 191 h5 v2 h-5z" fill="${light ? '#0F1A26' : '#8AA0B6'}"/></g>` : '')
         + `<rect x="150" y="469" width="100" height="4" rx="2" fill="${S.col}"${printing ? ' class="puls"' : ''}/>`;
-      if (ext && (!ext.empty || ext.type)) {
-        pr += `<g data-act="info" data-e="${esc(ext.e)}"><circle cx="383" cy="296" r="13" fill="${ext.c}"/><circle cx="383" cy="296" r="13" fill="url(#spuleG)"/><circle cx="383" cy="296" r="13" fill="none" stroke="#FFFFFF" stroke-opacity="0.28"/><circle cx="383" cy="296" r="4.5" fill="#1B2026"/>`
-          + (ext.act ? `<circle class="puls" cx="383" cy="296" r="16.5" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>` : '')
-          + `<text x="383" y="324" font-size="9" fill="#8AA0B6" text-anchor="middle">${esc(t.extShort)}</text></g>`;
-      }
-      const H = 492 + Y;
+      exts.filter((x) => !x.empty || x.type).slice(0, 2).forEach((x, i, l) => {
+        const cy = 296 + i * 52;
+        pr += `<g data-act="info" data-e="${esc(x.e)}"><circle cx="383" cy="${cy}" r="13" fill="${x.c}"/><circle cx="383" cy="${cy}" r="13" fill="url(#spuleG)"/><circle cx="383" cy="${cy}" r="13" fill="none" stroke="#FFFFFF" stroke-opacity="0.28"/><circle cx="383" cy="${cy}" r="4.5" fill="#1B2026"/>`
+          + (x.act ? `<circle class="puls" cx="383" cy="${cy}" r="16.5" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>` : '')
+          + `<text x="383" y="${cy + 28}" font-size="9" fill="#8AA0B6" text-anchor="middle">${esc(t.extShort)}${exts.length > 1 ? ' ' + (exts.indexOf(x) + 1) : ''}</text></g>`;
+      });
+      const H = below ? base + top : 492 + Y;
       const off = S.online ? '' : `<rect x="0" y="0" width="400" height="${H}" fill="#0F1A26" fill-opacity="0.55"/><text x="200" y="${340 + Y}" font-size="22" font-weight="700" fill="#8AA0B6" text-anchor="middle">${esc(t.offline)}</text>`;
       const defs = `<defs>
         <linearGradient id="amsG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#353C44"/><stop offset="1" stop-color="#20252B"/></linearGradient>
@@ -416,11 +540,22 @@
       h += btn(t.light, li ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', 'light', 'toggle', E('light:chamber_light'), { on: li });
       const ca = this._st(E('switch:camera')) === 'on';
       h += btn(t.camera, ca ? 'mdi:cctv' : 'mdi:cctv-off', 'switch', 'toggle', E('switch:camera'), { on: ca });
+      const cams = this._cams();
+      cams.forEach((c) => {
+        const o = this._S(c), nm = cams.length > 1 ? (o && o.attributes.friendly_name) || c : t.liveView;
+        h += `<button class="knopf" data-act="info" data-e="${esc(c)}"><ha-icon icon="mdi:video-outline"></ha-icon><span style="overflow:hidden;text-overflow:ellipsis">${esc(nm)}</span></button>`;
+      });
       if (this._c.plug && this._S(this._c.plug)) {
         const so = this._st(this._c.plug) === 'on';
         h += btn(t.plug, 'mdi:power-plug', this._c.plug.split('.')[0], so ? 'turn_off' : 'turn_on', this._c.plug, { on: so, red: so && S.active, ask: so ? (S.active ? t.qPlugOffPrint : t.qPlugOff) : t.qPlugOn, yes: so ? t.aOff : t.aOn });
       }
       h += `</div>`;
+      // printers with a second camera (BirdsEye) stream one of them at a time
+      const lv = this._S(E('select:liveview_camera')), lvo = (lv && lv.attributes.options) || [];
+      if (lvo.length > 1) {
+        const dis = lv.state === 'unavailable';
+        h += `<div class="klein" style="margin-top:10px">${esc(t.liveCam)}</div><div class="tempo" style="margin-top:4px">` + lvo.map((o) => btn(t.camViews[o] || o, 'mdi:cctv', 'select', 'select_option', lv.entity_id, { on: lv.state === o, data: { option: o }, disabled: dis })).join('') + `</div>`;
+      }
       const sel = this._S(E('select:printing_speed'));
       if (sel) {
         const opts = (sel.attributes.options || []).filter((o) => t.speeds[o]);
@@ -435,17 +570,19 @@
           + `<div style="min-width:0"><div class="klein">${esc(label)}${tr.act ? ` · <b style="color:#FFFFFF">${t.active}</b>` : ''}</div><div class="sn">${tr.empty ? (tr.unknown ? t.unknownTray : t.emptyLong) : esc(tr.name)}</div><div class="klein">${esc(tr.type)}${temp}</div></div>`
           + `<div class="rest">${tr.empty ? '–' : isNaN(tr.rem) ? '?' : this._int(tr.rem) + ' %'}${tr.empty || isNaN(tr.rem) ? '' : `<div class="mb"><div style="width:${tr.rem}%;background:${rc}"></div></div>`}</div></div>`;
       };
-      if (this._r.ams.length || this._r.ext) {
+      const noz = this._nozzles(), sideTxt = { left: t.nozzle + ' ' + t.left, right: t.nozzle + ' ' + t.right, track_switch: t.trackSwitch };
+      if (this._r.ams.length || this._r.exts.length) {
         h += `<div class="ueber"><ha-icon icon="mdi:tray-full"></ha-icon>${t.filament}</div><div class="gitter">`;
         this._r.ams.forEach((a) => {
-          const hu = this._amsHum(a);
-          h += `<div class="kachel"><div class="inhalt"><div class="zeile"><div style="font-size:15px;font-weight:700">AMS ${a.nr}</div><div class="klein">`
-            + (hu.e ? `<span data-act="info" data-e="${esc(hu.e)}" style="color:${hu.col};font-weight:700">💧 ${t.humidity} ${esc(hu.txt)}</span>` : '')
-            + (a.temp ? ` · <span data-act="info" data-e="${esc(a.temp)}">${this._fx(this._n(a.temp), 1)} °C</span>` : '') + `</div></div>`;
-          a.trays.forEach((e, i) => { h += row(this._tray(e), t.slot + ' ' + (i + 1)); });
+          const zones = this._zones(a), nz = noz && a.nozzle ? sideTxt[this._st(a.nozzle)] : '', dry = a.dry && this._st(a.dry) === 'on';
+          const climate = (hu, te, pre) => `<div class="klein">${pre}` + [hu.e ? `<span data-act="info" data-e="${esc(hu.e)}" style="color:${hu.col};font-weight:700">💧 ${t.humidity} ${esc(hu.txt)}</span>` : '', te ? `<span data-act="info" data-e="${esc(te)}">${this._fx(this._n(te), 1)} °C</span>` : ''].filter(Boolean).join(' · ') + `</div>`;
+          h += `<div class="kachel"><div class="inhalt"><div class="zeile"><div style="font-size:15px;font-weight:700">${esc(a.label)}${nz ? ` <span class="klein" style="font-weight:400" data-act="info" data-e="${esc(a.nozzle)}">→ ${esc(nz)}</span>` : ''}</div>`
+            + (zones.length ? zones.map((z) => climate(z.hum ? this._humPct(z.hum) : {}, z.temp, zones.length > 1 ? `${esc(t.zone)} ${z.nr}: ` : '')).join('') : climate(this._amsHum(a), a.temp, '')) + `</div>`
+            + (a.dry ? `<div class="klein" style="padding:4px 0 6px;${dry ? 'color:#FF7A3D;font-weight:700' : ''}" data-act="dry" data-nr="${a.nr}">${esc(t.drying)}: ${dry ? this._dur(a.dryLeft) : esc(t.dryIdle)}</div>` : '');
+          a.trays.forEach((e, i) => { h += row(this._tray(e), t.slot + ' ' + this._slot(e, i)); });
           h += `</div></div>`;
         });
-        if (this._r.ext) h += `<div class="kachel"><div class="inhalt"><div style="font-size:15px;font-weight:700">${t.ext}</div>${row(this._tray(this._r.ext), t.holder)}</div></div>`;
+        this._r.exts.forEach((e, i, l) => { h += `<div class="kachel"><div class="inhalt"><div style="font-size:15px;font-weight:700">${t.ext}${l.length > 1 ? ' ' + (i + 1) : ''}</div>${row(this._tray(e), t.holder)}</div></div>`; });
         h += `</div>`;
       }
       // tiles
@@ -460,10 +597,13 @@
       const hmsN = ((this._S(E('binary_sensor:hms_errors')) || {}).attributes || {}).Count;
       const wl = this._n(E('sensor:wifi_signal'));
       h += `<div class="ueber"><ha-icon icon="mdi:information-outline"></ha-icon>${t.values}</div><div class="kacheln">`;
-      h += this._tile(t.nozzle, 'mdi:printer-3d-nozzle-heat', mix(tD, 40, 240), [[t.actual, this._int(tD) + ' °C'], [t.target, isNaN(zD) || zD <= 0 ? t.off : this._int(zD) + ' °C'], E('sensor:nozzle_diameter') ? [t.nozzle, esc(this._st(E('sensor:nozzle_diameter'))) + ' mm' + (E('sensor:nozzle_type') ? ' · ' + esc(this._tr(E('sensor:nozzle_type'))) : '')] : null], E('number:target_nozzle_temperature') || E('sensor:nozzle_temp'));
+      if (noz) noz.forEach((z) => {
+        h += this._tile(sideTxt[z.k] + (z.act ? ' · ' + t.active : ''), 'mdi:printer-3d-nozzle-heat', mix(z.t, 40, 240), [[t.actual, this._int(z.t) + ' °C'], [t.target, isNaN(z.z) || z.z <= 0 ? t.off : this._int(z.z) + ' °C'], z.dia ? [t.nozzle, esc(this._st(z.dia)) + ' mm' + (z.type ? ' · ' + esc(this._tr(z.type)) : '')] : null], z.e);
+      });
+      else h += this._tile(t.nozzle, 'mdi:printer-3d-nozzle-heat', mix(tD, 40, 240), [[t.actual, this._int(tD) + ' °C'], [t.target, isNaN(zD) || zD <= 0 ? t.off : this._int(zD) + ' °C'], E('sensor:nozzle_diameter') ? [t.nozzle, esc(this._st(E('sensor:nozzle_diameter'))) + ' mm' + (E('sensor:nozzle_type') ? ' · ' + esc(this._tr(E('sensor:nozzle_type'))) : '')] : null], E('number:target_nozzle_temperature') || E('sensor:nozzle_temp'));
       h += this._tile(t.bedLong, 'mdi:radiator', mix(tB, 25, 100), [[t.actual, this._int(tB) + ' °C'], [t.target, isNaN(zB) || zB <= 0 ? t.off : this._int(zB) + ' °C']], E('number:target_bed_temperature') || E('sensor:bed_temp'));
       if (E('sensor:chamber_temp') || E('binary_sensor:door_open')) h += this._tile(t.chamberLong, 'mdi:thermometer', mix(tK, 15, 60), [E('sensor:chamber_temp') ? [t.temperature, this._int(tK) + ' °C'] : null, E('binary_sensor:door_open') ? [t.door, door ? t.open : t.closed, door ? '#F7AB3E' : ''] : null, E('light:chamber_light') ? [t.light, this._st(E('light:chamber_light')) === 'on' ? t.on : t.off] : null], E('sensor:chamber_temp'));
-      h += this._tile(t.fan, 'mdi:fan', '#4FA3F7', [fanRow(t.partFan, 'sensor:cooling_fan_speed'), fanRow(t.auxFan, 'sensor:aux_fan_speed'), fanRow(t.chamberFan, 'sensor:chamber_fan_speed'), fanRow(t.hotendFan, 'sensor:heatbreak_fan_speed')], E('fan:cooling_fan'));
+      h += this._tile(t.fan, 'mdi:fan', '#4FA3F7', [fanRow(t.partFan, 'sensor:cooling_fan_speed'), fanRow(t.auxFan, 'sensor:aux_fan_speed'), fanRow(t.auxLeft, 'sensor:left_aux_fan_speed'), fanRow(t.auxRight, 'sensor:right_aux_fan_speed'), fanRow(t.chamberFan, 'sensor:chamber_fan_speed'), fanRow(t.hotendFan, 'sensor:heatbreak_fan_speed')], E('fan:cooling_fan'));
       h += this._tile(t.job, 'mdi:file-cad-box', '#B98AF0', [[t.speed, t.speeds[this._st(E('sensor:speed_profile'))] || esc(this._tr(E('sensor:speed_profile')))], [t.start, esc(this._clock(E('sensor:start_time')))], E('sensor:print_type') ? [t.source, esc(this._tr(E('sensor:print_type')))] : null], E('sensor:subtask_name'));
       h += this._tile(t.state, 'mdi:shield-check', hms || pe ? '#E5484D' : '#4CC38A', [[t.hms, hms ? (hmsN ? hmsN + ' ' + t.active : t.yes) : t.none, hms ? '#FF9EA1' : ''], [t.printError, pe ? t.yes : t.no, pe ? '#FF9EA1' : ''], E('binary_sensor:firmware_update') ? [t.firmware, fw ? t.update : t.current, fw ? '#F7AB3E' : ''] : null, E('sensor:total_usage_hours') ? [t.runtime, this._int(this._n(E('sensor:total_usage_hours'))) + ' h'] : null], E('binary_sensor:hms_errors'));
       h += this._tile(t.connection, 'mdi:wifi', on ? '#4CC38A' : '#4A5D70', [[t.status, on ? t.online : t.offlineS, on ? '' : '#FF9EA1'], E('sensor:wifi_signal') ? [t.wifi, this._int(wl) + ' dBm', wl < -75 ? '#F7AB3E' : ''] : null, E('sensor:mqtt_mode') ? [t.mode, esc(this._tr(E('sensor:mqtt_mode')))] : null], E('sensor:wifi_signal'));
@@ -486,7 +626,7 @@
       const t = (L[lang] || L.en).ed;
       if (!this._f) {
         this._f = document.createElement('ha-form');
-        this._f.computeLabel = (s) => ({ device: t.device, view: t.view, plug: t.plug, power: t.power, humidity_inverted: t.hum, language: t.lang })[s.name] || s.name;
+        this._f.computeLabel = (s) => ({ device: t.device, view: t.view, plug: t.plug, power: t.power, camera: t.cam, ams_position: t.amsPos, show_filament_type: t.ftype, humidity_inverted: t.hum, language: t.lang })[s.name] || s.name;
         this._f.addEventListener('value-changed', (ev) => {
           this._c = Object.assign({}, this._c, ev.detail.value);
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
@@ -494,12 +634,16 @@
         this.appendChild(this._f);
       }
       this._f.hass = this._h;
-      this._f.data = this._c;
+      const cam = this._c.camera;
+      this._f.data = Object.assign({ ams_position: 'top' }, this._c, { camera: Array.isArray(cam) ? cam : cam ? [cam] : [] });
       this._f.schema = [
         { name: 'device', required: true, selector: { device: { integration: DOMAIN } } },
         { name: 'view', selector: { select: { mode: 'dropdown', options: [{ value: 'printer', label: t.vPrinter }, { value: 'details', label: t.vDetails }] } } },
         { name: 'plug', selector: { entity: { domain: ['switch', 'light', 'input_boolean'] } } },
         { name: 'power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
+        { name: 'camera', selector: { entity: { domain: 'camera', multiple: true } } },
+        { name: 'ams_position', selector: { select: { mode: 'dropdown', options: [{ value: 'top', label: t.top }, { value: 'bottom', label: t.bottom }] } } },
+        { name: 'show_filament_type', selector: { boolean: {} } },
         { name: 'humidity_inverted', selector: { boolean: {} } },
         { name: 'language', selector: { select: { mode: 'dropdown', options: [{ value: 'auto', label: t.auto }, { value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }] } } },
       ];
