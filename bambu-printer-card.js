@@ -13,7 +13,7 @@
  *  MIT License
  */
 (() => {
-  const VERSION = '1.2.0';
+  const VERSION = '1.2.1';
   const TAG = 'bambu-printer-card';
   const DOMAIN = 'bambu_lab';
 
@@ -51,6 +51,7 @@
   };
 
   const esc = (x) => String(x === undefined || x === null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const PW = '<svg class="pw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>';
   const mix = (t, lo, hi) => { if (isNaN(t)) return '#6E8399'; const k = Math.max(0, Math.min(1, (t - lo) / (hi - lo))); const a = [79, 163, 247], b = [229, 72, 77]; return 'rgb(' + a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(',') + ')'; };
   const STATUS_COLOR = { running: '#4FA3F7', prepare: '#F7AB3E', pause: '#F7AB3E', finish: '#4CC38A', failed: '#E5484D', idle: '#8AA0B6', init: '#8AA0B6', slicing: '#B98AF0', offline: '#4A5D70' };
   const HUM = ['#4CC38A', '#9BD35A', '#F7D04A', '#F7AB3E', '#E5484D'];
@@ -104,10 +105,10 @@
   .rest{text-align:right;font-size:13px;font-weight:700;min-width:52px}
   .rest .mb{height:5px;border-radius:3px;background:#24384E;margin-top:4px;overflow:hidden}
   .rest .mb>div{height:100%;border-radius:3px}
-  .netz{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #2B4560;background:#18293B;color:#8AA0B6;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit}
-  .netz.an{color:#4CC38A;border-color:#4CC38A}
+  .netz{flex:none;height:36px;border-radius:18px;border:1px solid #4A5D70;background:#18293B;color:#FFFFFF;display:flex;align-items:center;gap:6px;cursor:pointer;padding:0 14px 0 10px;font:700 14px Roboto,Arial,sans-serif;white-space:nowrap}
+  .netz.an{background:#1F5B41;border-color:#4CC38A}
   .netz[disabled]{opacity:.45;cursor:default}
-  .netz ha-icon{--mdc-icon-size:20px}
+  .netz svg,.knopf svg.pw{width:20px;height:20px;flex:none}
   .wz{display:flex;gap:4px;padding:8px 6px 0}
   .wz .w{flex:1 1 0;min-width:0;text-align:center;background:#18293B;border:1px solid #24384E;border-radius:10px;padding:6px 1px;line-height:1.25}
   .wz .w.an{border-color:#FFFFFF;background:#2B4560}
@@ -558,8 +559,9 @@
     _plugBtn(S, big) {
       if (!this._c.plug || !this._S(this._c.plug)) return '';
       const st = this._st(this._c.plug), on = st === 'on', t = this._t;
-      if (big) return st === 'off' ? `<div class="knoepfe" style="margin-top:10px"><button class="knopf an" ${this._plugAttr(S)}><ha-icon icon="mdi:power"></ha-icon>${esc(t.powerOn)}</button></div>` : '';
-      return `<button class="netz${on ? ' an' : ''}" title="${esc(on ? t.aOff : t.aOn)}" aria-label="${esc(on ? t.aOff : t.aOn)}" ${this._plugAttr(S)}><ha-icon icon="mdi:power"></ha-icon></button>`;
+      if (big) return st === 'off' ? `<div class="knoepfe" style="margin-top:10px"><button class="knopf an" ${this._plugAttr(S)}>${PW}${esc(t.powerOn)}</button></div>` : '';
+      if (st === 'off') return ''; // the big button is shown instead
+      return `<button class="netz${on ? ' an' : ''}" title="${esc(t.aOff)}" aria-label="${esc(on ? t.aOff : t.plug)}" ${this._plugAttr(S)}>${PW}${on ? esc(t.on.charAt(0).toUpperCase() + t.on.slice(1)) : '–'}</button>`;
     }
     // tool changer: one small nozzle per tool, below the printer
     _toolRow() {

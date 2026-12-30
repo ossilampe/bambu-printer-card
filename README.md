@@ -34,7 +34,7 @@ Developed by [ossilampe](https://github.com/ossilampe).
 
 **Manual**
 1. Copy `bambu-printer-card.js` to `/config/www/`.
-2. Settings → Dashboards → ⋮ → Resources → add `/local/bambu-printer-card.js?v=1.2.0` as *JavaScript module*.
+2. Settings → Dashboards → ⋮ → Resources → add `/local/bambu-printer-card.js?v=1.2.1` as *JavaScript module*.
 
 ## Configuration
 
