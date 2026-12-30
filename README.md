@@ -14,6 +14,7 @@ Developed by [ossilampe](https://github.com/ossilampe).
 - AMS 3P (7 slots) and AMS 3H (9 slots) with humidity and temperature per zone
 - Drying status of the AMS: flame icon, tap it for time left and target temperature
 - Two nozzles (H2D and similar): both temperatures, the active nozzle and which AMS feeds which nozzle
+- Tool changers (P3C): every PrintTool with filament colour, nozzle size, temperature and print time; the mounted one is highlighted
 - Camera icons; on printers with a BirdsEye camera the `details` view switches the live view between the cameras
 - Second view `details`: pause / resume / stop (with confirmation), light, camera, smart plug, print speed, filament list and value tiles
 - Language independent: the card finds the entities through the **device** and their internal keys – renamed entities and any HA language work
@@ -33,7 +34,7 @@ Developed by [ossilampe](https://github.com/ossilampe).
 
 **Manual**
 1. Copy `bambu-printer-card.js` to `/config/www/`.
-2. Settings → Dashboards → ⋮ → Resources → add `/local/bambu-printer-card.js?v=1.1.0` as *JavaScript module*.
+2. Settings → Dashboards → ⋮ → Resources → add `/local/bambu-printer-card.js?v=1.2.0` as *JavaScript module*.
 
 ## Configuration
 
@@ -67,7 +68,7 @@ A typical page uses both views plus the camera:
 |---|---|---|
 | `device` | – | **Required.** Device id of the printer (pick it in the editor). |
 | `view` | `printer` | `printer` = picture, `details` = controls, filament list and value tiles |
-| `plug` | – | Smart plug of the printer (switch), shown as a button with confirmation |
+| `plug` | – | Smart plug of the printer (switch), shown as a power button in both views; switching always asks first and warns while a print is running |
 | `power` | – | Power sensor of the plug |
 | `camera` | – | One camera or a list of cameras. Each gets an icon in the picture (as many as fit) and a button in `details` |
 | `ams_position` | `top` | `top` = AMS units above the printer, `bottom` = below |
@@ -77,6 +78,7 @@ A typical page uses both views plus the camera:
 
 **Notes**
 - Works with ha-bambulab 2.x and 3.x (3.x renamed the AMS tray and fan sensors; card version 1.1.0 or newer is needed).
+- **No pause / resume / stop buttons?** Newer printer firmware only accepts signed commands, and ha-bambulab then creates no control entities. They appear once *Developer Mode* is enabled on the printer. The `details` view shows a hint while the controls are locked.
 - Clock times follow the time format of your Home Assistant user profile.
 - Printers with two cameras stream only one at a time. ha-bambulab offers one camera entity and a *Live view camera* selection; the card shows that selection automatically.
 - Older integration versions only report an AMS *humidity index* (1–5). The card colours 1 green … 5 red. Newer versions report humidity in %, which is used automatically.
@@ -96,9 +98,12 @@ Eine Dashboard-Karte für Home Assistant, die deinen **Bambu-Lab-Drucker mit sei
 - AMS 3P (7 Plätze) und AMS 3H (9 Plätze) mit Feuchte und Temperatur je Zone
 - Trocknung des AMS: Flammen-Symbol, Antippen zeigt Restzeit und Zieltemperatur
 - Zwei Düsen (H2D und ähnliche): beide Temperaturen, aktive Düse und welches AMS welche Düse versorgt
+- Werkzeugwechsler (P3C): jedes PrintTool mit Filamentfarbe, Düsengröße, Temperatur und Druckzeit; das eingesetzte ist hervorgehoben
 - Kamera-Symbole im Bild (`camera`, auch mehrere); bei Druckern mit BirdsEye-Kamera lässt sich in `details` das Livebild umschalten
 - AMS wahlweise unter dem Drucker (`ams_position: bottom`), Filamenttyp unter jeder Spule (`show_filament_type: true`)
-- Zweite Ansicht `details`: Pause / Weiter / Stopp (mit Rückfrage), Licht, Kamera, Steckdose, Druckgeschwindigkeit, Filamentliste und Kacheln
+- Zweite Ansicht `details`: Pause / Weiter / Stopp (mit Rückfrage), Licht, Kamera, Druckgeschwindigkeit, Filamentliste und Kacheln
+- Ein-/Ausschalter für die Steckdose des Druckers (`plug`) in beiden Ansichten, immer mit Rückfrage und Warnung bei laufendem Druck
+- Keine Tasten für Pause / Stopp? Neuere Firmware nimmt nur signierte Befehle an; die Tasten erscheinen erst mit aktivem *Entwicklermodus* am Drucker
 - Sprachunabhängig: Die Karte findet die Entitäten über das **Gerät** – umbenannte Entitäten und jede HA-Sprache funktionieren
 - Deutsche und englische Texte, Karten-Editor
 

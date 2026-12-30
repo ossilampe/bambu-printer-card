@@ -13,7 +13,7 @@
  *  MIT License
  */
 (() => {
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const TAG = 'bambu-printer-card';
   const DOMAIN = 'bambu_lab';
 
@@ -24,13 +24,13 @@
       error: '⚠ Drucker meldet einen Fehler – antippen für Details', offline: 'Drucker offline', off: 'aus', on: 'an', controls: 'Steuerung', pause: 'Pause', resume: 'Weiter', stop: 'Stopp',
       light: 'Licht', camera: 'Kamera', plug: 'Steckdose', filament: 'Filament', values: 'Werte', ext: 'Externe Spule', extShort: 'Ext.', holder: 'Halter', humidity: 'Feuchte',
       qPause: 'Druck pausieren?', aPause: 'Pausieren', qResume: 'Druck fortsetzen?', aResume: 'Fortsetzen', qStop: 'Druck wirklich abbrechen? Das lässt sich nicht rückgängig machen.', aStop: 'Druck abbrechen',
-      qPlugOffPrint: 'Achtung, es läuft ein Druck! Steckdose trotzdem ausschalten?', qPlugOff: 'Steckdose des Druckers ausschalten?', qPlugOn: 'Steckdose des Druckers einschalten?', aOff: 'Ausschalten', aOn: 'Einschalten',
+      qPlugOffPrint: 'Achtung, es läuft ein Druck! Er wird dabei abgebrochen. Drucker trotzdem ausschalten?', qPlugOff: 'Möchtest du den Drucker wirklich ausschalten?', qPlugOn: 'Möchtest du den Drucker wirklich einschalten?', aOff: 'Ausschalten', aOn: 'Einschalten',
       confirm: 'Bitte bestätigen', cancel: 'Abbrechen', speedHint: 'Die Geschwindigkeit lässt sich nur während eines Drucks ändern.',
       speeds: { silent: 'Leise', standard: 'Standard', sport: 'Sport', ludicrous: 'Turbo' },
       actual: 'Ist', target: 'Ziel', temperature: 'Temperatur', partFan: 'Bauteil', auxFan: 'Zusatz', chamberFan: 'Druckraum', hotendFan: 'Hotend',
       job: 'Druckauftrag', speed: 'Tempo', start: 'Start', source: 'Quelle', state: 'Zustand', hms: 'HMS-Fehler', none: 'keine', yes: 'ja', no: 'nein', printError: 'Druckfehler',
       firmware: 'Firmware', update: 'Update da', current: 'aktuell', runtime: 'Laufzeit', connection: 'Verbindung', status: 'Status', online: 'online', offlineS: 'offline', wifi: 'WLAN', mode: 'Modus',
-      power: 'Strom', powerW: 'Leistung', tomorrow: 'morgen', drying: 'Trocknung', dryOn: 'Trocknet', dryIdle: 'Inaktiv', dryLeft: 'Restzeit', amsTemp: 'Temperatur jetzt', dryTemp: 'Zieltemperatur', dryDur: 'Dauer', dryFil: 'Filament', close: 'Schließen', left: 'links', right: 'rechts', sideL: 'L', sideR: 'R', trackSwitch: 'beide Düsen', zone: 'Zone', auxLeft: 'Zusatz links', auxRight: 'Zusatz rechts', liveCam: 'Live-Kamera', liveView: 'Livebild', camViews: { main: 'Hauptkamera', birdseye: 'BirdsEye' }, min: 'min', h: 'h', noDevice: 'Bitte im Karten-Editor einen Bambu-Lab-Drucker auswählen.', notFound: 'Für dieses Gerät wurden keine Entitäten der Bambu-Lab-Integration gefunden.',
+      power: 'Strom', powerW: 'Leistung', tomorrow: 'morgen', drying: 'Trocknung', dryOn: 'Trocknet', dryIdle: 'Inaktiv', dryLeft: 'Restzeit', amsTemp: 'Temperatur jetzt', dryTemp: 'Zieltemperatur', dryDur: 'Dauer', dryFil: 'Filament', close: 'Schließen', left: 'links', right: 'rechts', sideL: 'L', sideR: 'R', trackSwitch: 'beide Düsen', zone: 'Zone', auxLeft: 'Zusatz links', auxRight: 'Zusatz rechts', powerOn: 'Drucker einschalten', locked: 'Pause, Weiter und Stopp sind gesperrt: Die Drucker-Firmware nimmt Befehle von Home Assistant nur im Entwicklermodus an.', tools: 'Werkzeuge', tool: 'Werkzeug', mounted: 'eingesetzt', docked: 'im Halter', liveCam: 'Live-Kamera', liveView: 'Livebild', camViews: { main: 'Hauptkamera', birdseye: 'BirdsEye' }, min: 'min', h: 'h', noDevice: 'Bitte im Karten-Editor einen Bambu-Lab-Drucker auswählen.', notFound: 'Für dieses Gerät wurden keine Entitäten der Bambu-Lab-Integration gefunden.',
       ed: { device: 'Drucker', view: 'Ansicht', vPrinter: 'Bild vom Drucker', vDetails: 'Steuerung, Filament und Werte', plug: 'Steckdose (optional)', power: 'Leistungs-Sensor (optional)', hum: 'Feuchte-Index umkehren (5 = trocken)', cam: 'Kameras (optional)', amsPos: 'AMS-Position', top: 'Oben (über dem Drucker)', bottom: 'Unten (unter dem Drucker)', ftype: 'Filamenttyp unter jeder Spule zeigen', lang: 'Sprache', auto: 'Automatisch' },
     },
     en: {
@@ -39,13 +39,13 @@
       error: '⚠ The printer reports an error – tap for details', offline: 'Printer offline', off: 'off', on: 'on', controls: 'Controls', pause: 'Pause', resume: 'Resume', stop: 'Stop',
       light: 'Light', camera: 'Camera', plug: 'Plug', filament: 'Filament', values: 'Values', ext: 'External spool', extShort: 'Ext.', holder: 'Holder', humidity: 'Humidity',
       qPause: 'Pause the print?', aPause: 'Pause', qResume: 'Resume the print?', aResume: 'Resume', qStop: 'Really cancel the print? This cannot be undone.', aStop: 'Cancel print',
-      qPlugOffPrint: 'A print is running! Switch the plug off anyway?', qPlugOff: 'Switch the printer plug off?', qPlugOn: 'Switch the printer plug on?', aOff: 'Switch off', aOn: 'Switch on',
+      qPlugOffPrint: 'A print is running and will be lost! Switch the printer off anyway?', qPlugOff: 'Really switch the printer off?', qPlugOn: 'Really switch the printer on?', aOff: 'Switch off', aOn: 'Switch on',
       confirm: 'Please confirm', cancel: 'Cancel', speedHint: 'The speed can only be changed while printing.',
       speeds: { silent: 'Silent', standard: 'Standard', sport: 'Sport', ludicrous: 'Ludicrous' },
       actual: 'Actual', target: 'Target', temperature: 'Temperature', partFan: 'Part', auxFan: 'Aux', chamberFan: 'Chamber', hotendFan: 'Hotend',
       job: 'Print job', speed: 'Speed', start: 'Start', source: 'Source', state: 'Health', hms: 'HMS errors', none: 'none', yes: 'yes', no: 'no', printError: 'Print error',
       firmware: 'Firmware', update: 'update available', current: 'up to date', runtime: 'Run time', connection: 'Connection', status: 'Status', online: 'online', offlineS: 'offline', wifi: 'Wi-Fi', mode: 'Mode',
-      power: 'Power', powerW: 'Power', tomorrow: 'tomorrow', drying: 'Drying', dryOn: 'Drying', dryIdle: 'Idle', dryLeft: 'Time left', amsTemp: 'Current temp', dryTemp: 'Target temp', dryDur: 'Duration', dryFil: 'Filament', close: 'Close', left: 'left', right: 'right', sideL: 'L', sideR: 'R', trackSwitch: 'both nozzles', zone: 'Zone', auxLeft: 'Aux left', auxRight: 'Aux right', liveCam: 'Live camera', liveView: 'Live view', camViews: { main: 'Main camera', birdseye: 'BirdsEye' }, min: 'min', h: 'h', noDevice: 'Please pick a Bambu Lab printer in the card editor.', notFound: 'No Bambu Lab entities were found for this device.',
+      power: 'Power', powerW: 'Power', tomorrow: 'tomorrow', drying: 'Drying', dryOn: 'Drying', dryIdle: 'Idle', dryLeft: 'Time left', amsTemp: 'Current temp', dryTemp: 'Target temp', dryDur: 'Duration', dryFil: 'Filament', close: 'Close', left: 'left', right: 'right', sideL: 'L', sideR: 'R', trackSwitch: 'both nozzles', zone: 'Zone', auxLeft: 'Aux left', auxRight: 'Aux right', powerOn: 'Switch the printer on', locked: 'Pause, resume and stop are locked: the printer firmware only accepts commands from Home Assistant in developer mode.', tools: 'Tools', tool: 'Tool', mounted: 'mounted', docked: 'docked', liveCam: 'Live camera', liveView: 'Live view', camViews: { main: 'Main camera', birdseye: 'BirdsEye' }, min: 'min', h: 'h', noDevice: 'Please pick a Bambu Lab printer in the card editor.', notFound: 'No Bambu Lab entities were found for this device.',
       ed: { device: 'Printer', view: 'View', vPrinter: 'Printer picture', vDetails: 'Controls, filament and values', plug: 'Smart plug (optional)', power: 'Power sensor (optional)', hum: 'Invert humidity index (5 = dry)', cam: 'Cameras (optional)', amsPos: 'AMS position', top: 'Top (above the printer)', bottom: 'Bottom (below the printer)', ftype: 'Show filament type under each spool', lang: 'Language', auto: 'Automatic' },
     },
   };
@@ -104,6 +104,17 @@
   .rest{text-align:right;font-size:13px;font-weight:700;min-width:52px}
   .rest .mb{height:5px;border-radius:3px;background:#24384E;margin-top:4px;overflow:hidden}
   .rest .mb>div{height:100%;border-radius:3px}
+  .netz{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #2B4560;background:#18293B;color:#8AA0B6;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit}
+  .netz.an{color:#4CC38A;border-color:#4CC38A}
+  .netz[disabled]{opacity:.45;cursor:default}
+  .netz ha-icon{--mdc-icon-size:20px}
+  .wz{display:flex;gap:4px;padding:8px 6px 0}
+  .wz .w{flex:1 1 0;min-width:0;text-align:center;background:#18293B;border:1px solid #24384E;border-radius:10px;padding:6px 1px;line-height:1.25}
+  .wz .w.an{border-color:#FFFFFF;background:#2B4560}
+  .wz .w.weg{opacity:.6}
+  .wz svg{width:20px;height:22px;margin:0 auto 2px}
+  .wz b{display:block;font-size:12px}
+  .wz span{display:block;font-size:11px;color:#9FB3C8;white-space:nowrap;overflow:hidden}
   .ueber{font-size:13px;font-weight:700;color:#C9D6E3;margin:14px 0 8px;display:flex;align-items:center;gap:6px}
   .ueber:first-child{margin-top:0}
   `;
@@ -150,8 +161,18 @@
     // printers with two nozzles have two external spools
     const exts = children.filter((d) => /external/i.test(d.model || '') || /externalspool/i.test(d.name || ''))
       .sort((a, b) => byId(String(a.name || ''), String(b.name || ''))).map((d) => map(d.id)['sensor:external_spool']).filter(Boolean);
+    // tool changers (P3C): one entity per tool on the "Hotend Rack" device; the number is in the "tool" attribute or in the entity id
+    const lastNr = (e) => { const m = e.match(/(\d+)(?!.*\d)/); return m ? Number(m[1]) : NaN; };
+    const tools = [];
+    children.forEach((d) => {
+      const T = all(d.id, /^hotend_rack_printtool$/); if (!T.length) return;
+      const mate = (re) => { const l = all(d.id, re); return (nr) => l.find((e) => lastNr(e) === nr); };
+      const temp = mate(/^hotend_rack_printtool_temperature$/), goal = mate(/^hotend_rack_printtool_target_temperature$/), time = mate(/^hotend_rack_printtool_used_time$/);
+      T.forEach((e, i) => { const k = lastNr(e), nr = attrNum(hass, e, 'tool'); tools.push({ e, nr: isNaN(nr) ? (isNaN(k) ? i + 1 : k) : nr, temp: temp(k), goal: goal(k), time: time(k) }); });
+    });
+    tools.sort((a, b) => a.nr - b.nr);
     const dev = devs[deviceId] || {};
-    return { p, ams, exts, model: dev.model || '', name: dev.name_by_user || dev.name || '' };
+    return { p, ams, exts, tools, model: dev.model || '', name: dev.name_by_user || dev.name || '' };
   }
 
   class BambuPrinterCard extends HTMLElement {
@@ -188,6 +209,7 @@
       const r = this._r; if (!r) return [];
       const l = Object.values(r.p);
       r.ams.forEach((a) => { [a.temp, a.humIdx, a.hum, a.nozzle, a.dry, a.dryLeft, a.dryTemp, a.dryDur, a.dryFil].forEach((x) => x && l.push(x)); l.push(...a.zTemp, ...a.zHum, ...a.trays); });
+      r.tools.forEach((w) => [w.e, w.temp, w.goal, w.time].forEach((x) => x && l.push(x)));
       l.push(...r.exts, ...this._cams());
       if (this._c.plug) l.push(this._c.plug);
       if (this._c.power) l.push(this._c.power);
@@ -196,6 +218,14 @@
     _cams() { const c = this._c.camera; return (Array.isArray(c) ? c : [c]).filter((x) => typeof x === 'string' && x); }
     _e(k) { const p = this._r && this._r.p; if (!p) return undefined; return p[k] || (ALIAS[k] || []).map((x) => p[x]).find(Boolean); }
     _slot(e, i) { const v = attrNum(this._h, e, 'slot'), m = String((this._h.entities[e] || {}).translation_key || '').match(/_(\d+)$/); return !isNaN(v) ? v : m ? Number(m[1]) : i + 1; }
+    _tools() {
+      return this._r.tools.map((w) => {
+        const st = this._st(w.e), at = (this._S(w.e) || {}).attributes || {}, c = String(at.color || '');
+        const col = /^#[0-9a-f]{6}/i.test(c) && c.slice(7) !== '00' ? c.slice(0, 7) : '';
+        const dia = parseFloat(at.nozzle_diameter);
+        return Object.assign({}, w, { st, on: st === 'mounted', there: st === 'mounted' || st === 'docked', col, dia: dia > 0 ? String(dia) : '', fil: String(at.filament_name || at.filament_type || '').replace(/^Bambu /, ''), t: this._n(w.temp), z: this._n(w.goal), h: this._n(w.time) });
+      });
+    }
     // two nozzles (H2D and similar): values per side and the active one
     _nozzles() {
       const E = (k) => this._e(k);
@@ -377,7 +407,7 @@
       const enclosed = !OPEN_FRAME.test(model);
       const ph = ((Date.now() % 7000) / 1000).toFixed(2);
       // header
-      let head = `<div class="pad"><div class="zeile"><div class="titel">${esc(title)}</div><span class="chip" style="background:${S.col}">${esc(S.txt)}</span></div>`;
+      let head = `<div class="pad"><div class="zeile"><div class="titel">${esc(title)}</div><div style="display:flex;align-items:center;gap:8px"><span class="chip" style="background:${S.col}">${esc(S.txt)}</span>${this._plugBtn(S, false)}</div></div>${this._plugBtn(S, true)}`;
       if (showStage) head += `<div class="klein" style="margin-top:4px">${esc(this._tr(E('sensor:stage')))}</div>`;
       if (err) head += `<div style="margin-top:6px;color:#FF9EA1;font-size:13px;font-weight:700" data-act="info" data-e="${esc(E('binary_sensor:hms_errors') || E('binary_sensor:print_error'))}">${esc(t.error)}</div>`;
       if (S.active || S.ds === 'finish') {
@@ -502,7 +532,7 @@
         + `<rect x="150" y="469" width="100" height="4" rx="2" fill="${S.col}"${printing ? ' class="puls"' : ''}/>`;
       exts.filter((x) => !x.empty || x.type).slice(0, 2).forEach((x, i, l) => {
         const cy = 296 + i * 52;
-        pr += `<g data-act="info" data-e="${esc(x.e)}"><circle cx="383" cy="${cy}" r="13" fill="${x.c}"/><circle cx="383" cy="${cy}" r="13" fill="url(#spuleG)"/><circle cx="383" cy="${cy}" r="13" fill="none" stroke="#FFFFFF" stroke-opacity="0.28"/><circle cx="383" cy="${cy}" r="4.5" fill="#1B2026"/>`
+        pr += `<g data-act="info" data-e="${esc(x.e)}">${x.empty ? `<circle cx="383" cy="${cy}" r="13" fill="#0F1A26" stroke="#4A5D70" stroke-width="1.5" stroke-dasharray="3 3"/>` : `<circle cx="383" cy="${cy}" r="13" fill="${x.c}"/><circle cx="383" cy="${cy}" r="13" fill="url(#spuleG)"/><circle cx="383" cy="${cy}" r="13" fill="none" stroke="#FFFFFF" stroke-opacity="0.28"/><circle cx="383" cy="${cy}" r="4.5" fill="#1B2026"/>`}`
           + (x.act ? `<circle class="puls" cx="383" cy="${cy}" r="16.5" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>` : '')
           + `<text x="383" y="${cy + 28}" font-size="9" fill="#8AA0B6" text-anchor="middle">${esc(t.extShort)}${exts.length > 1 ? ' ' + (exts.indexOf(x) + 1) : ''}</text></g>`;
       });
@@ -518,7 +548,25 @@
         <pattern id="schichtM" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000000" fill-opacity="0.18"/></pattern>
       </defs>`;
       const svg = `<svg viewBox="0 0 400 ${H}" xmlns="http://www.w3.org/2000/svg">${defs}${pipes}${amsSvg}<g transform="translate(0 ${Y})">${pr}</g>${off}</svg>`;
-      return head + `<div style="padding:0 10px 12px">${svg}</div>`;
+      return head + `<div style="padding:0 10px 12px">${svg}${this._toolRow()}</div>`;
+    }
+    // smart plug, always with a confirmation; big = full-width "switch on" button while the plug is off
+    _plugAttr(S) {
+      const t = this._t, e = this._c.plug, st = this._st(e), on = st === 'on';
+      return `data-act="svc" data-dom="${esc(e.split('.')[0])}" data-svc="${on ? 'turn_off' : 'turn_on'}" data-e="${esc(e)}" data-ask="${esc(on ? (S.active ? t.qPlugOffPrint : t.qPlugOff) : t.qPlugOn)}" data-yes="${esc(on ? t.aOff : t.aOn)}"${on || st === 'off' ? '' : ' disabled'}`;
+    }
+    _plugBtn(S, big) {
+      if (!this._c.plug || !this._S(this._c.plug)) return '';
+      const st = this._st(this._c.plug), on = st === 'on', t = this._t;
+      if (big) return st === 'off' ? `<div class="knoepfe" style="margin-top:10px"><button class="knopf an" ${this._plugAttr(S)}><ha-icon icon="mdi:power"></ha-icon>${esc(t.powerOn)}</button></div>` : '';
+      return `<button class="netz${on ? ' an' : ''}" title="${esc(on ? t.aOff : t.aOn)}" aria-label="${esc(on ? t.aOff : t.aOn)}" ${this._plugAttr(S)}><ha-icon icon="mdi:power"></ha-icon></button>`;
+    }
+    // tool changer: one small nozzle per tool, below the printer
+    _toolRow() {
+      const W = this._tools(), t = this._t; if (!W.length) return '';
+      return `<div class="wz">` + W.map((w) => `<div class="w${w.on ? ' an' : ''}${w.there ? '' : ' weg'}" data-act="info" data-e="${esc(w.e)}" title="${esc(t.tool + ' ' + w.nr + (w.fil ? ' · ' + w.fil : ''))}">`
+        + `<svg viewBox="0 0 24 26"><path d="M5 2h14v11l-5 6v4h-4v-4l-5-6z" fill="${w.there ? w.col || '#6E8399' : 'none'}" stroke="${w.there ? '#8AA0B6' : '#4A5D70'}" stroke-width="1.4" stroke-linejoin="round"${w.there ? '' : ' stroke-dasharray="3 2"'}/></svg>`
+        + `<b>${w.nr}</b><span>${w.there ? (w.dia ? this._fx(Number(w.dia), 1) : '–') : esc(t.empty)}</span><span${w.t >= 50 ? ` style="color:${mix(w.t, 40, 240)}"` : ''}>${w.there && !isNaN(w.t) ? this._int(w.t) + '°' : '–'}</span></div>`).join('') + `</div>`;
     }
     _tile(title, icon, color, rows, e) {
       return `<div class="kachel"${e ? ` data-act="info" data-e="${esc(e)}"` : ''}><div class="streifen" style="background:${color}"></div><div class="inhalt"><div class="kt"><ha-icon icon="${icon}"></ha-icon>${esc(title)}</div>${rows.filter(Boolean).map((z) => `<div class="kz"><span>${esc(z[0])}</span><span${z[2] ? ` style="color:${z[2]}"` : ''}>${z[1]}</span></div>`).join('')}</div></div>`;
@@ -557,6 +605,7 @@
         h += `<div class="klein" style="margin-top:10px">${esc(t.liveCam)}</div><div class="tempo" style="margin-top:4px">` + lvo.map((o) => btn(t.camViews[o] || o, 'mdi:cctv', 'select', 'select_option', lv.entity_id, { on: lv.state === o, data: { option: o }, disabled: dis })).join('') + `</div>`;
       }
       const sel = this._S(E('select:printing_speed'));
+      if (!E('button:pause') && this._st(E('binary_sensor:mqtt_encryption')) === 'on') h += `<div class="klein" style="margin-top:8px" data-act="info" data-e="${esc(E('binary_sensor:mqtt_encryption'))}">🔒 ${esc(t.locked)}</div>`;
       if (sel) {
         const opts = (sel.attributes.options || []).filter((o) => t.speeds[o]);
         h += `<div class="tempo">` + opts.map((o) => btn(t.speeds[o], '', 'select', 'select_option', sel.entity_id, { on: sel.state === o, data: { option: o }, disabled: !S.active }).replace('<ha-icon icon=""></ha-icon>', '')).join('') + `</div>`;
@@ -567,7 +616,7 @@
         const rc = isNaN(tr.rem) ? '#6E8399' : tr.rem <= 15 ? '#E5484D' : tr.rem <= 30 ? '#F7AB3E' : '#4CC38A';
         const temp = tr.tmin && tr.tmax && Number(tr.tmax) > 0 ? ` · ${esc(tr.tmin)}–${esc(tr.tmax)} °C` : '';
         return `<div class="slot" data-act="info" data-e="${esc(tr.e)}"><div class="farbe${tr.empty ? ' leer' : ''}" style="background:${tr.c}${tr.act ? ';box-shadow:0 0 0 3px #0F1A26,0 0 0 5px #FFFFFF' : ''}"></div>`
-          + `<div style="min-width:0"><div class="klein">${esc(label)}${tr.act ? ` · <b style="color:#FFFFFF">${t.active}</b>` : ''}</div><div class="sn">${tr.empty ? (tr.unknown ? t.unknownTray : t.emptyLong) : esc(tr.name)}</div><div class="klein">${esc(tr.type)}${temp}</div></div>`
+          + `<div style="min-width:0"><div class="klein">${esc(label)}${tr.act ? ` · <b style="color:#FFFFFF">${t.active}</b>` : ''}</div><div class="sn">${tr.empty ? (tr.unknown ? t.unknownTray : t.emptyLong) : esc(tr.name)}</div><div class="klein">${tr.empty ? '' : esc(tr.type) + temp}</div></div>`
           + `<div class="rest">${tr.empty ? '–' : isNaN(tr.rem) ? '?' : this._int(tr.rem) + ' %'}${tr.empty || isNaN(tr.rem) ? '' : `<div class="mb"><div style="width:${tr.rem}%;background:${rc}"></div></div>`}</div></div>`;
       };
       const noz = this._nozzles(), sideTxt = { left: t.nozzle + ' ' + t.left, right: t.nozzle + ' ' + t.right, track_switch: t.trackSwitch };
@@ -585,6 +634,13 @@
         this._r.exts.forEach((e, i, l) => { h += `<div class="kachel"><div class="inhalt"><div style="font-size:15px;font-weight:700">${t.ext}${l.length > 1 ? ' ' + (i + 1) : ''}</div>${row(this._tray(e), t.holder)}</div></div>`; });
         h += `</div>`;
       }
+      const W = this._tools();
+      if (W.length) {
+        h += `<div class="ueber"><ha-icon icon="mdi:printer-3d-nozzle"></ha-icon>${t.tools}</div><div class="kachel"><div class="inhalt">`
+          + W.map((w) => `<div class="slot" data-act="info" data-e="${esc(w.e)}"><div class="farbe${w.there && w.col ? '' : ' leer'}" style="background:${w.col || 'transparent'}${w.on ? ';box-shadow:0 0 0 3px #0F1A26,0 0 0 5px #FFFFFF' : ''}"></div>`
+            + `<div style="min-width:0"><div class="klein">${esc(t.tool)} ${w.nr}${w.on ? ` · <b style="color:#FFFFFF">${esc(t.mounted)}</b>` : w.there ? ' · ' + esc(t.docked) : ''}</div><div class="sn">${w.there ? esc(w.fil || '–') : esc(t.emptyLong)}</div><div class="klein">${[w.there && w.dia ? this._fx(Number(w.dia), 1) + ' mm' : '', !isNaN(w.h) && w.there ? this._fx(w.h, 1) + ' h' : ''].filter(Boolean).join(' · ')}</div></div>`
+            + `<div class="rest">${w.there && !isNaN(w.t) ? this._int(w.t) + (w.z > 0 ? ' / ' + this._int(w.z) : '') + ' °C' : '–'}</div></div>`).join('') + `</div></div>`;
+      }
       // tiles
       const tD = this._n(E('sensor:nozzle_temp')), zD = this._n(E('sensor:target_nozzle_temp'));
       const tB = this._n(E('sensor:bed_temp')), zB = this._n(E('sensor:target_bed_temp'));
@@ -600,7 +656,7 @@
       if (noz) noz.forEach((z) => {
         h += this._tile(sideTxt[z.k] + (z.act ? ' · ' + t.active : ''), 'mdi:printer-3d-nozzle-heat', mix(z.t, 40, 240), [[t.actual, this._int(z.t) + ' °C'], [t.target, isNaN(z.z) || z.z <= 0 ? t.off : this._int(z.z) + ' °C'], z.dia ? [t.nozzle, esc(this._st(z.dia)) + ' mm' + (z.type ? ' · ' + esc(this._tr(z.type)) : '')] : null], z.e);
       });
-      else h += this._tile(t.nozzle, 'mdi:printer-3d-nozzle-heat', mix(tD, 40, 240), [[t.actual, this._int(tD) + ' °C'], [t.target, isNaN(zD) || zD <= 0 ? t.off : this._int(zD) + ' °C'], E('sensor:nozzle_diameter') ? [t.nozzle, esc(this._st(E('sensor:nozzle_diameter'))) + ' mm' + (E('sensor:nozzle_type') ? ' · ' + esc(this._tr(E('sensor:nozzle_type'))) : '')] : null], E('number:target_nozzle_temperature') || E('sensor:nozzle_temp'));
+      else h += this._tile(t.nozzle, 'mdi:printer-3d-nozzle-heat', mix(tD, 40, 240), [[t.actual, this._int(tD) + ' °C'], [t.target, isNaN(zD) || zD <= 0 ? t.off : this._int(zD) + ' °C'], this._n(E('sensor:nozzle_diameter')) > 0 ? [t.nozzle, esc(this._st(E('sensor:nozzle_diameter'))) + ' mm' + (E('sensor:nozzle_type') ? ' · ' + esc(this._tr(E('sensor:nozzle_type'))) : '')] : null], E('number:target_nozzle_temperature') || E('sensor:nozzle_temp'));
       h += this._tile(t.bedLong, 'mdi:radiator', mix(tB, 25, 100), [[t.actual, this._int(tB) + ' °C'], [t.target, isNaN(zB) || zB <= 0 ? t.off : this._int(zB) + ' °C']], E('number:target_bed_temperature') || E('sensor:bed_temp'));
       if (E('sensor:chamber_temp') || E('binary_sensor:door_open')) h += this._tile(t.chamberLong, 'mdi:thermometer', mix(tK, 15, 60), [E('sensor:chamber_temp') ? [t.temperature, this._int(tK) + ' °C'] : null, E('binary_sensor:door_open') ? [t.door, door ? t.open : t.closed, door ? '#F7AB3E' : ''] : null, E('light:chamber_light') ? [t.light, this._st(E('light:chamber_light')) === 'on' ? t.on : t.off] : null], E('sensor:chamber_temp'));
       h += this._tile(t.fan, 'mdi:fan', '#4FA3F7', [fanRow(t.partFan, 'sensor:cooling_fan_speed'), fanRow(t.auxFan, 'sensor:aux_fan_speed'), fanRow(t.auxLeft, 'sensor:left_aux_fan_speed'), fanRow(t.auxRight, 'sensor:right_aux_fan_speed'), fanRow(t.chamberFan, 'sensor:chamber_fan_speed'), fanRow(t.hotendFan, 'sensor:heatbreak_fan_speed')], E('fan:cooling_fan'));
